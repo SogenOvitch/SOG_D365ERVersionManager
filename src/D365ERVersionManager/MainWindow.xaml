@@ -1,0 +1,329 @@
+<Window x:Class="D365ERVersionManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:D365ERVersionManager.Core.ViewModels;assembly=D365ERVersionManager.Core"
+        xmlns:kit="clr-namespace:WpfKit.Controls;assembly=WpfKit"
+        xmlns:config="clr-namespace:D365ERVersionManager.Core.Configurations;assembly=D365ERVersionManager.Core"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:MainViewModel}"
+        Title="D365 ER Version Manager"
+        Width="1200" Height="750" MinWidth="800" MinHeight="450"
+        Background="{StaticResource WindowBrush}"
+        Foreground="{StaticResource FgBrush}"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisible" />
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Setter Property="Margin" Value="0,10,0,3" />
+        </Style>
+
+        <!-- Hidden when its text is empty. -->
+        <Style x:Key="ErrorText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate DataType="{x:Type vm:ClientViewModel}">
+            <ScrollViewer Padding="8,4" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="620" HorizontalAlignment="Left" Width="620">
+                    <TextBlock Style="{StaticResource SectionHeader}" Text="Client" />
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                    <TextBox Text="{Binding Name}" />
+    
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Directory" />
+                    <TextBox Text="{Binding TenantId}"
+                             ToolTip="The Microsoft Entra directory of the client: its domain or its id. Empty: found from the first environment you connect to." />
+    
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Application ID" />
+                    <TextBox Text="{Binding ApplicationId}"
+                             ToolTip="The application registered for this tool in the client's directory. Empty: Microsoft's own PowerShell application, which needs no registration but which a client can block; for a devbox, the application of the devbox." />
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,3,0,0" TextWrapping="Wrap"
+                               Text="Leave it empty when the client registered no application for this tool." />
+    
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Sign in with" />
+                    <ComboBox HorizontalAlignment="Left" Width="200"
+                              ItemsSource="{x:Static vm:ClientViewModel.SignInMethods}" SelectedItem="{Binding SignInMethod}"
+                              ToolTip="Windows: the account window of Windows. Browser: the Microsoft page in your default browser." />
+    
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Account" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding UserName, TargetNullValue='Not signed in: connect to an environment'}" />
+                        <Button Margin="12,0,0,0" Content="Sign out"
+                                Command="{Binding DataContext.SignOutCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                ToolTip="Forgets this account and its tokens" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:EnvironmentViewModel}">
+            <TabControl SelectedIndex="{Binding PageIndex}">
+                <TabItem Header="Configurations">
+                    <DockPanel Margin="4,8,4,4">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button Style="{StaticResource AccentButton}" Content="Sync"
+                                    Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Lists the configurations and versions of the environment, within the filters" />
+                            <Button Margin="6,0,0,0" ContentStringFormat="Download ({0})" Content="{Binding Configurations.TickedCount}"
+                                    Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Downloads the XML of the versions ticked" />
+                            <Button Margin="6,0,0,0" Content="Analyze"
+                                    Command="{Binding DataContext.AnalyzeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Opens the versions ticked in D365ERAnalyzer: at most one model, one model mapping and one format" />
+                            <Button Margin="6,0,0,0" Content="Compare"
+                                    Command="{Binding DataContext.CompareCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Compares two versions in D365ERDiffTool: tick both here, or one here and one in another environment" />
+                            <Button Margin="6,0,0,0" Content="Untick all" Command="{Binding Configurations.UntickAllCommand}" />
+                            <Button Margin="6,0,0,0" Content="Cancel"
+                                    Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            <Button Margin="6,0,0,0" Content="Add filter" Command="{Binding Configurations.AddFilterCommand}"
+                                    ToolTip="Limits what the next Sync lists. A version must meet every filter." />
+                            <Button Margin="6,0,0,0" Content="Open folder"
+                                    Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Opens the folder of the XML downloaded from this environment" />
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Margin="0,6,0,0" Style="{StaticResource MutedText}" Text="{Binding Configurations.Summary}" />
+
+                        <ItemsControl DockPanel.Dock="Top" Focusable="False" ItemsSource="{Binding Configurations.Filters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <ComboBox Width="170" ItemsSource="{x:Static vm:FilterViewModel.Fields}" SelectedItem="{Binding Field}" />
+                                        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Remove" CommandParameter="{Binding}"
+                                                Command="{Binding DataContext.Configurations.RemoveFilterCommand, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                        <TextBox Margin="6,0,0,0" ToolTip="{Binding Hint}"
+                                                 Text="{Binding Range, UpdateSourceTrigger=LostFocus}" VerticalContentAlignment="Center" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" MinWidth="200" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="3*" MinWidth="200" />
+                            </Grid.ColumnDefinitions>
+
+                            <DockPanel>
+                                <kit:SearchBar DockPanel.Dock="Top" DataContext="{Binding Configurations.Search}" Hint="Search name, kind, vendor or description" />
+                                <TreeView ItemsSource="{Binding Configurations.Roots}" VirtualizingPanel.IsVirtualizing="True">
+                                    <TreeView.ItemContainerStyle>
+                                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource SearchableTreeItem}">
+                                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                        </Style>
+                                    </TreeView.ItemContainerStyle>
+                                    <TreeView.ItemTemplate>
+                                        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                            <StackPanel x:Name="Row" Orientation="Horizontal">
+                                                <CheckBox Margin="0,0,6,0" VerticalAlignment="Center" IsChecked="{Binding IsTicked}" IsEnabled="{Binding CanTick}"
+                                                          ToolTip="Ticks its latest completed or shared version" />
+                                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Description}" />
+                                                <TextBlock Margin="8,0,0,0" FontSize="11" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource FgMutedBrush}" Text="{Binding Kind}" />
+                                                <TextBlock x:Name="Missing" Margin="8,0,0,0" FontSize="11" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource WarnBrush}" Text="{Binding MissingParent, StringFormat='based on {0}, not listed'}" />
+                                            </StackPanel>
+                                            <HierarchicalDataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding MissingParent}" Value="{x:Null}">
+                                                    <Setter TargetName="Missing" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsMatch}" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource MatchBrush}" />
+                                                </DataTrigger>
+                                            </HierarchicalDataTemplate.Triggers>
+                                        </HierarchicalDataTemplate>
+                                    </TreeView.ItemTemplate>
+                                </TreeView>
+                            </DockPanel>
+
+                            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+
+                            <DataGrid Grid.Column="2" ItemsSource="{Binding Configurations.Selected.Versions}" AutoGenerateColumns="False"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="34">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding CanTick}"
+                                                          IsChecked="{Binding IsTicked, UpdateSourceTrigger=PropertyChanged}"
+                                                          ToolTipService.ShowOnDisabled="True" ToolTip="D365 exports the completed and shared versions only" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Version" IsReadOnly="True" Binding="{Binding Version.PublicVersionNumber}" SortMemberPath="Version.VersionNumber" />
+                                    <DataGridTextColumn Header="Status" IsReadOnly="True" Binding="{Binding Version.Status}" />
+                                    <DataGridTextColumn Header="Date" IsReadOnly="True" Binding="{Binding Date, StringFormat='yyyy-MM-dd HH:mm'}" />
+                                    <DataGridTemplateColumn Header="XML" SortMemberPath="Download">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock x:Name="State" Margin="4,0" VerticalAlignment="Center" />
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Download}" Value="{x:Static config:DownloadState.Current}">
+                                                        <Setter TargetName="State" Property="Text" Value="Downloaded" />
+                                                        <Setter TargetName="State" Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Download}" Value="{x:Static config:DownloadState.Outdated}">
+                                                        <Setter TargetName="State" Property="Text" Value="Outdated" />
+                                                        <Setter TargetName="State" Property="Foreground" Value="{StaticResource WarnBrush}" />
+                                                        <Setter TargetName="State" Property="ToolTip" Value="The version changed since it was downloaded, or the file did" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Based on" IsReadOnly="True" Binding="{Binding BasedOn}" />
+                                    <DataGridTextColumn Header="Description" IsReadOnly="True" Binding="{Binding Version.VersionDescription}" />
+                                    <DataGridTextColumn Header="Countries" IsReadOnly="True" Binding="{Binding Version.CountryRegionCodes}" />
+                                    <DataGridTextColumn Header="Modified by" IsReadOnly="True" Binding="{Binding Version.ModifiedBy}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+                <TabItem Header="Connection">
+                    <ScrollViewer Padding="8,4" VerticalScrollBarVisibility="Auto">
+                        <StackPanel MaxWidth="620" HorizontalAlignment="Left" Width="620">
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="{Binding Client.Name, StringFormat='Environment of {0}'}" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                            <TextBox Text="{Binding Name}" />
+            
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Address" />
+                            <TextBox Text="{Binding Url}" IsReadOnly="{Binding IsBusy}" ToolTip="Paste any page of the environment: only the host is kept" />
+                            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding UrlError, TargetNullValue=''}" />
+            
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Token resource" />
+                            <TextBox Text="{Binding TokenResource}" IsReadOnly="{Binding IsBusy}"
+                                     ToolTip="Empty for an environment in the cloud. A devbox can need the id of its own Microsoft Entra application: Detect finds it." />
+            
+                            <CheckBox Margin="0,14,0,0" IsChecked="{Binding IsProduction}" Content="Production"
+                                      ToolTip="Nothing will be imported into a production environment unless you unlock it" />
+            
+                            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                <Button Style="{StaticResource AccentButton}" Content="Connect"
+                                        Command="{Binding DataContext.ConnectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ToolTip="Signs in when needed, and asks the environment who you are there" />
+                                <Button Margin="8,0,0,0" Content="Cancel"
+                                        Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <Button Margin="8,0,0,0" Content="Detect"
+                                        Command="{Binding DataContext.DetectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        ToolTip="Reads the directory and the token resource from the environment's own sign-in page" />
+                            </StackPanel>
+            
+                            <Grid Margin="0,20,0,0" Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisible}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.ColumnSpan="2" Margin="0,0,0,6" Foreground="{StaticResource SuccessBrush}" Text="Connected" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource MutedText}" Text="User there" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Info.UserId}" />
+                                <TextBlock Grid.Row="2" Style="{StaticResource MutedText}" Text="Application build" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Info.ApplicationBuild}" />
+                                <TextBlock Grid.Row="3" Style="{StaticResource MutedText}" Text="SOG_ER service" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Info.ServiceVersion, StringFormat='version {0}'}" />
+                                <TextBlock Grid.Row="4" Style="{StaticResource MutedText}" Text="May export" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Info.CanExport}" />
+                                <TextBlock Grid.Row="5" Style="{StaticResource MutedText}" Text="May import" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Info.CanImport}" />
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem DataContext="{Binding Activities}" ToolTip="{Binding Details}"
+                           Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}">
+                <StackPanel Orientation="Horizontal">
+                    <ProgressBar IsIndeterminate="True" Width="80" Height="8" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding Text}" />
+                    <TextBlock Text="{Binding Elapsed}" Margin="8,0,0,0" Foreground="{StaticResource FgMutedBrush}" />
+                </StackPanel>
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding Message}" ToolTip="{Binding Message}" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ListColumn" Width="320" MinWidth="200" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="300" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Margin="8">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="Add client" Command="{Binding AddClientCommand}" />
+                    <Button Margin="6,0,0,0" Content="Add environment" Command="{Binding AddEnvironmentCommand}" />
+                    <Button Margin="6,0,0,0" Content="Remove" Command="{Binding RemoveCommand}" />
+                </StackPanel>
+                <TreeView x:Name="ClientTree" ItemsSource="{Binding Clients}" SelectedItemChanged="OnSelectedItemChanged">
+                    <TreeView.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                            <Setter Property="IsExpanded" Value="True" />
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+                    <TreeView.Resources>
+                        <HierarchicalDataTemplate DataType="{x:Type vm:ClientViewModel}" ItemsSource="{Binding Environments}">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                        </HierarchicalDataTemplate>
+                        <DataTemplate DataType="{x:Type vm:EnvironmentViewModel}">
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Url}">
+                                <TextBlock Text="{Binding Name}" />
+                                <TextBlock Margin="8,0,0,0" Foreground="{StaticResource WarnBrush}" Text="production"
+                                           Visibility="{Binding IsProduction, Converter={StaticResource BoolToVisible}}" />
+                                <TextBlock Margin="8,0,0,0" Foreground="{StaticResource SuccessBrush}" Text="connected"
+                                           Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisible}}" />
+                                <!-- Compare takes versions of two environments: the ticks of the one not shown must be seen -->
+                                <TextBlock Margin="8,0,0,0" Foreground="{StaticResource FgMutedBrush}"
+                                           Text="{Binding Configurations.TickedCount, StringFormat='{}{0} ticked'}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Configurations.TickedCount}" Value="0">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </TreeView.Resources>
+                </TreeView>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+
+            <ContentControl Grid.Column="2" Margin="8" Content="{Binding SelectedItem}" Focusable="False" />
+        </Grid>
+    </DockPanel>
+</Window>

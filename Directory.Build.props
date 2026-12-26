@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- For every project. The version is the one the window title and the files show. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>D365ERVersionManager</Product>
+    <Authors>Thomas LO&#203;B</Authors>
+    <Copyright>Copyright (c) 2026 Thomas LO&#203;B</Copyright>
+  </PropertyGroup>
+
+</Project>
