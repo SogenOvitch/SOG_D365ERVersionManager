@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxModelInfo xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<AppliedUpdates xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+	<Customization>Allow</Customization>
+	<Description>Tests of SOG_ER, for development environments only.</Description>
+	<DisplayName>SOG_ERTests</DisplayName>
+	<Id>896000511</Id>
+	<InternalsVisibleTo xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"></InternalsVisibleTo>
+	<Layer>14</Layer>
+	<Locked>false</Locked>
+	<ModelModule>SOG_ERTests</ModelModule>
+	<ModelReferences xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"
+		i:nil="true" />
+	<ModuleReferences xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+		<d2p1:string>ApplicationCommon</d2p1:string>
+		<d2p1:string>ApplicationFoundation</d2p1:string>
+		<d2p1:string>ApplicationPlatform</d2p1:string>
+		<d2p1:string>ElectronicReporting</d2p1:string>
+		<d2p1:string>ElectronicReportingCore</d2p1:string>
+		<d2p1:string>ElectronicReportingMapping</d2p1:string>
+		<d2p1:string>SOG_ER</d2p1:string>
+	</ModuleReferences>
+	<Name>SOG_ERTests</Name>
+	<Publisher>SOGEN</Publisher>
+	<SolutionId>00000000-0000-0000-0000-000000000000</SolutionId>
+	<VersionBuild>0</VersionBuild>
+	<VersionMajor>1</VersionMajor>
+	<VersionMinor>0</VersionMinor>
+	<VersionRevision>0</VersionRevision>
+</AxModelInfo>

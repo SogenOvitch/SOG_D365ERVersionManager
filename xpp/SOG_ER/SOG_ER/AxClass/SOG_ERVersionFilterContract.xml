@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERVersionFilterContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// One condition on the versions to list.
+/// </summary>
+[DataContractAttribute]
+public final class SOG_ERVersionFilterContract
+{
+    private str field;
+    private str range;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmField</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The member of SOG_ERConfigurationVersionContract to filter on.
+    /// </summary>
+    /// <param name = "_field">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Field')]
+    public str parmField(str _field = field)
+    {
+        field = _field;
+        return field;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmRange</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The condition, in the syntax of the filters of D365: A*, 1..5, !Draft, several separated by commas.
+    /// </summary>
+    /// <param name = "_range">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Range')]
+    public str parmRange(str _range = range)
+    {
+        range = _range;
+        return range;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

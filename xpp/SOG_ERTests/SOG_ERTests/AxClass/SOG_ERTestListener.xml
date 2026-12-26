@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERTestListener</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Keeps the result of each test, to show them once the run is over.
+/// </summary>
+/// <remarks>
+/// The framework cuts the infolog at the end of each test: what a listener writes there during the run can be lost.
+/// </remarks>
+internal final class SOG_ERTestListener extends SysTestListenerNull
+{
+    private List results = new List(Types::Container);
+    private str failure;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>getResults</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The results: name of the test, whether it passed, failure and infolog.
+    /// </summary>
+    /// <returns>A list of containers.</returns>
+    public List getResults()
+    {
+        return results;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>startTest</Name>
+				<Source><![CDATA[
+    public void startTest(SysTestListenerData _data)
+    {
+        failure = '';
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>addFailure</Name>
+				<Source><![CDATA[
+    public void addFailure(SysTestListenerData _data)
+    {
+        failure += (failure ? '\n' : '') + _data.parmMessage();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>endTest</Name>
+				<Source><![CDATA[
+    public void endTest(SysTestListenerData _data)
+    {
+        results.addEnd([_data.parmTestName(), failure == '', failure, _data.getInfologMessages()]);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>write</Name>
+				<Source><![CDATA[
+    protected void write(str _message)
+    {
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

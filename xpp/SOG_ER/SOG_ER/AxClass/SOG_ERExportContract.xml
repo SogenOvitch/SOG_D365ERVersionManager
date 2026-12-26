@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERExportContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// The XML of a configuration version.
+/// </summary>
+[DataContractAttribute]
+public final class SOG_ERExportContract
+{
+    private str content;
+    private int64 length;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmContent</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The XML, gzip then base64.
+    /// </summary>
+    /// <param name = "_content">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Content')]
+    public str parmContent(str _content = content)
+    {
+        content = _content;
+        return content;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmLength</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The size of the XML in bytes.
+    /// </summary>
+    /// <param name = "_length">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Length')]
+    public int64 parmLength(int64 _length = length)
+    {
+        length = _length;
+        return length;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

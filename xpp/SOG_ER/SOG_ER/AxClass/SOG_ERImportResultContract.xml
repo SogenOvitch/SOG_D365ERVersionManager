@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERImportResultContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// What an import did.
+/// </summary>
+[DataContractAttribute]
+public final class SOG_ERImportResultContract
+{
+    private boolean success;
+    private guid configurationGuid;
+    private str name;
+    private List messages;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmSuccess</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The version was imported.
+    /// </summary>
+    /// <param name = "_success">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Success')]
+    public boolean parmSuccess(boolean _success = success)
+    {
+        success = _success;
+        return success;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmConfigurationGuid</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The configuration imported.
+    /// </summary>
+    /// <param name = "_configurationGuid">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ConfigurationGuid')]
+    public guid parmConfigurationGuid(guid _configurationGuid = configurationGuid)
+    {
+        configurationGuid = _configurationGuid;
+        return configurationGuid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmName</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Its name.
+    /// </summary>
+    /// <param name = "_name">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Name')]
+    public str parmName(str _name = name)
+    {
+        name = _name;
+        return name;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmMessages</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The messages of Electronic Reporting, in order.
+    /// </summary>
+    /// <param name = "_messages">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Messages'), AifCollectionTypeAttribute('_messages', Types::String), AifCollectionTypeAttribute('return', Types::String)]
+    public List parmMessages(List _messages = messages)
+    {
+        messages = _messages;
+        return messages;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

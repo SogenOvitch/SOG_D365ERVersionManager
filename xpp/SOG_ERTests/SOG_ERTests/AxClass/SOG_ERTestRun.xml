@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERTestRun</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Runs the tests of the service from a browser: [environment]/?mi=SysClassRunner&amp;cls=SOG_ERTestRun
+/// </summary>
+/// <remarks>
+/// For the environments where neither SysTestConsole nor the Test Explorer of Visual Studio works.
+/// </remarks>
+public final class SOG_ERTestRun
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>main</Name>
+				<Source><![CDATA[
+    public static void main(Args _args)
+    {
+        SOG_ERTestListener listener = new SOG_ERTestListener();
+        SysTestResult result = new SysTestResult();
+        result.addListener(listener);
+
+        SysTestRunner runner = new SysTestRunner(classStr(SOG_ERConfigurationServiceTest), result);
+        runner.run();
+
+        str testName, failure, log, report;
+        boolean passed;
+        ListEnumerator results = listener.getResults().getEnumerator();
+        while (results.moveNext())
+        {
+            [testName, passed, failure, log] = results.current();
+            int stack = strScan(failure, 'Call stack', 1, strLen(failure));
+            if (stack)
+            {
+                failure = subStr(failure, 1, stack - 1);
+            }
+            report += strFmt('%1: %2 %3 %4\n', testName, passed ? 'passed' : 'FAILED', failure, log);
+        }
+        // One message: the message bar shows a few of them only
+        info(report + result.getSummary());
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

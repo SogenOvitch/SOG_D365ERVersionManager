@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERVersionQuery</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Lists the configuration versions of the environment.
+/// </summary>
+/// <remarks>
+/// A filter goes to the database as a range on the field of its member, with the syntax of the filters of D365.
+/// D365 ignores a range it cannot read and returns everything: dates, numbers and statuses are checked first.
+/// </remarks>
+internal final class SOG_ERVersionQuery
+{
+    private Query query;
+    private QueryBuildDataSource versionSource;
+    private QueryBuildDataSource solutionSource;
+    private QueryBuildDataSource vendorSource;
+    private Map parents = new Map(Types::Int64, Types::Container);
+    private Map components = new Map(Types::Int64, Types::Container);
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>new</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Creates the query, without any filter.
+    /// </summary>
+    public void new()
+    {
+        query = new Query();
+
+        versionSource = query.addDataSource(tableNum(ERSolutionVersionTable));
+        // Not the XML columns: labels alone reach half a million characters
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, RecId));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, Solution));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, Base));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, VersionNumber));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, PublicVersionNumber));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, Status));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, VersionDescription));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, VersionDateTime));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, CountryRegionCodes));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, ModifiedDateTime));
+        versionSource.addSelectionField(fieldNum(ERSolutionVersionTable, ModifiedBy));
+
+        solutionSource = versionSource.addDataSource(tableNum(ERSolutionTable));
+        solutionSource.joinMode(JoinMode::InnerJoin);
+        solutionSource.addLink(fieldNum(ERSolutionVersionTable, Solution), fieldNum(ERSolutionTable, RecId));
+
+        vendorSource = solutionSource.addDataSource(tableNum(ERVendorTable));
+        vendorSource.joinMode(JoinMode::OuterJoin);
+        vendorSource.addLink(fieldNum(ERSolutionTable, SolutionVendor), fieldNum(ERVendorTable, RecId));
+
+        solutionSource.addOrderByField(fieldNum(ERSolutionTable, Name));
+        solutionSource.addOrderByField(fieldNum(ERSolutionTable, RecId));
+        versionSource.addOrderByField(fieldNum(ERSolutionVersionTable, VersionNumber));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>addFilter</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Keeps the versions that match a condition, on top of the conditions already there.
+    /// </summary>
+    /// <param name = "_filter">The condition.</param>
+    public void addFilter(SOG_ERVersionFilterContract _filter)
+    {
+        str range = _filter.parmRange();
+
+        switch (_filter.parmField())
+        {
+            case 'Name':
+                solutionSource.addRange(fieldNum(ERSolutionTable, Name)).value(range);
+                break;
+            case 'Description':
+                solutionSource.addRange(fieldNum(ERSolutionTable, Description)).value(range);
+                break;
+            case 'ConfigurationGuid':
+                solutionSource.addRange(fieldNum(ERSolutionTable, GUID)).value(queryValue(str2Guid(range)));
+                break;
+            case 'Vendor':
+                vendorSource.joinMode(JoinMode::InnerJoin);
+                vendorSource.addRange(fieldNum(ERVendorTable, Name)).value(range);
+                break;
+            case 'VersionNumber':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, VersionNumber)).value(SOG_ERVersionQuery::numberRange(range));
+                break;
+            case 'PublicVersionNumber':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, PublicVersionNumber)).value(range);
+                break;
+            case 'Status':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, Status)).value(SOG_ERVersionQuery::statusRange(range));
+                break;
+            case 'VersionDescription':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, VersionDescription)).value(range);
+                break;
+            case 'VersionDateTime':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, VersionDateTime)).value(SOG_ERVersionQuery::dateTimeRange(range));
+                break;
+            case 'ModifiedDateTime':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, ModifiedDateTime)).value(SOG_ERVersionQuery::dateTimeRange(range));
+                break;
+            case 'ModifiedBy':
+                versionSource.addRange(fieldNum(ERSolutionVersionTable, ModifiedBy)).value(range);
+                break;
+            default:
+                throw error(strFmt("Configuration versions cannot be filtered on '%1'.", _filter.parmField()));
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>run</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Runs the query.
+    /// </summary>
+    /// <returns>The versions, by configuration then version number.</returns>
+    public List run()
+    {
+        List versions = new List(Types::Class);
+        QueryRun queryRun = new QueryRun(query);
+
+        while (queryRun.next())
+        {
+            versions.addEnd(this.toContract(
+                queryRun.get(tableNum(ERSolutionVersionTable)),
+                queryRun.get(tableNum(ERSolutionTable)),
+                queryRun.get(tableNum(ERVendorTable))));
+        }
+        return versions;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>toContract</Name>
+				<Source><![CDATA[
+    private SOG_ERConfigurationVersionContract toContract(
+        ERSolutionVersionTable _version,
+        ERSolutionTable _solution,
+        ERVendorTable _vendor)
+    {
+        SOG_ERConfigurationVersionContract contract = new SOG_ERConfigurationVersionContract();
+        guid parentGuid;
+        str parentName;
+        int parentVersionNumber;
+        boolean hasModel, hasModelMapping, hasFormat;
+
+        [parentGuid, parentName, parentVersionNumber] = this.parentOf(_version.Base);
+        [hasModel, hasModelMapping, hasFormat] = this.componentsOf(_solution.RecId);
+
+        contract.parmConfigurationGuid(_solution.GUID);
+        contract.parmName(_solution.Name);
+        contract.parmDescription(_solution.Description);
+        contract.parmVendor(_vendor.Name);
+        contract.parmVersionNumber(_version.VersionNumber);
+        contract.parmPublicVersionNumber(_version.PublicVersionNumber);
+        contract.parmStatus(enum2Symbol(enumNum(ERSolutionVersionStatus), _version.Status));
+        contract.parmVersionDescription(_version.VersionDescription);
+        contract.parmVersionDateTime(_version.VersionDateTime);
+        contract.parmModifiedDateTime(_version.ModifiedDateTime);
+        contract.parmModifiedBy(_version.ModifiedBy);
+        contract.parmCountryRegionCodes(_version.solutionCountryRegionCodes());
+        contract.parmParentGuid(parentGuid);
+        contract.parmParentName(parentName);
+        contract.parmParentVersionNumber(parentVersionNumber);
+        contract.parmHasModel(hasModel);
+        contract.parmHasModelMapping(hasModelMapping);
+        contract.parmHasFormat(hasFormat);
+        contract.parmCanExport(_version.canExportSolutionVersion());
+        return contract;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parentOf</Name>
+				<Source><![CDATA[
+    private container parentOf(RecId _baseVersion)
+    {
+        ERSolutionVersionTable parentVersion;
+        ERSolutionTable parentSolution;
+
+        if (!_baseVersion)
+        {
+            return [emptyGuid(), '', 0];
+        }
+        if (!parents.exists(_baseVersion))
+        {
+            select firstonly VersionNumber from parentVersion
+                where parentVersion.RecId == _baseVersion
+                join Name, @GUID from parentSolution
+                    where parentSolution.RecId == parentVersion.Solution;
+            parents.insert(_baseVersion, [parentSolution.GUID, parentSolution.Name, parentVersion.VersionNumber]);
+        }
+        return parents.lookup(_baseVersion);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>componentsOf</Name>
+				<Source><![CDATA[
+    private container componentsOf(RecId _solution)
+    {
+        ERDataModelTable model;
+        ERModelMappingTable modelMapping;
+        ERTextFormatTable textFormat;
+
+        if (!components.exists(_solution))
+        {
+            select firstonly RecId from model where model.Solution == _solution;
+            select firstonly RecId from modelMapping where modelMapping.Solution == _solution;
+            select firstonly RecId from textFormat where textFormat.Solution == _solution;
+            components.insert(_solution, [model.RecId != 0, modelMapping.RecId != 0, textFormat.RecId != 0]);
+        }
+        return components.lookup(_solution);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>dateTimeRange</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Turns ISO 8601 dates into the dates a query reads, which follow the language of the user.
+    /// </summary>
+    /// <param name = "_range">A date or an interval, open or not: 2026-01-31T00:00:00.., in UTC.</param>
+    /// <returns>The range.</returns>
+    private static str dateTimeRange(str _range)
+    {
+        int separator = strScan(_range, '..', 1, strLen(_range));
+
+        if (!separator)
+        {
+            return SOG_ERVersionQuery::dateTimeValue(_range);
+        }
+
+        str lower = subStr(_range, 1, separator - 1);
+        str upper = subStr(_range, separator + 2, strLen(_range));
+        if (!lower && !upper)
+        {
+            throw SOG_ERVersionQuery::unreadable(_range);
+        }
+        return (lower ? SOG_ERVersionQuery::dateTimeValue(lower) : '')
+            + '..'
+            + (upper ? SOG_ERVersionQuery::dateTimeValue(upper) : '');
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>dateTimeValue</Name>
+				<Source><![CDATA[
+    private static str dateTimeValue(str _iso)
+    {
+        utcdatetime value;
+
+        if (System.Text.RegularExpressions.Regex::IsMatch(_iso, @'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z?$'))
+        {
+            value = DateTimeUtil::parse(subStr(_iso, 1, 19));
+        }
+        if (value == utcDateTimeNull())
+        {
+            throw SOG_ERVersionQuery::unreadable(_iso);
+        }
+        return queryValue(value);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>numberRange</Name>
+				<Source><![CDATA[
+    private static str numberRange(str _range)
+    {
+        if (!System.Text.RegularExpressions.Regex::IsMatch(_range, @'^[!<>]?\d+$|^\d+(,\d+)+$|^\d+\.\.\d*$|^\.\.\d+$'))
+        {
+            throw SOG_ERVersionQuery::unreadable(_range);
+        }
+        return _range;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>statusRange</Name>
+				<Source><![CDATA[
+    private static str statusRange(str _range)
+    {
+        DictEnum statuses = new DictEnum(enumNum(ERSolutionVersionStatus));
+        container names = str2con(_range, ',', false);
+
+        for (int i = 1; i <= conLen(names); i++)
+        {
+            str name = strLRTrim(conPeek(names, i));
+            boolean known = false;
+
+            if (subStr(name, 1, 1) == '!')
+            {
+                name = subStr(name, 2, strLen(name));
+            }
+            for (int s = 0; s < statuses.values(); s++)
+            {
+                known = known || statuses.index2Symbol(s) == name;
+            }
+            if (!known)
+            {
+                throw SOG_ERVersionQuery::unreadable(_range);
+            }
+        }
+        if (!conLen(names))
+        {
+            throw SOG_ERVersionQuery::unreadable(_range);
+        }
+        return _range;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>unreadable</Name>
+				<Source><![CDATA[
+    private static Exception unreadable(str _range)
+    {
+        return error(strFmt("The filter '%1' cannot be read.", _range));
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

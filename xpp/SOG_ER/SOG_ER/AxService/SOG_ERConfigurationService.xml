@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxService xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERConfigurationService</Name>
+	<Class>SOG_ERConfigurationService</Class>
+	<ExternalName>SOG_ERConfigurationService</ExternalName>
+	<ServiceOperations>
+		<AxServiceOperation>
+			<Name>getInfo</Name>
+			<Method>getInfo</Method>
+		</AxServiceOperation>
+		<AxServiceOperation>
+			<Name>getVersions</Name>
+			<Method>getVersions</Method>
+		</AxServiceOperation>
+		<AxServiceOperation>
+			<Name>exportVersion</Name>
+			<Method>exportVersion</Method>
+		</AxServiceOperation>
+		<AxServiceOperation>
+			<Name>importVersion</Name>
+			<Method>importVersion</Method>
+		</AxServiceOperation>
+	</ServiceOperations>
+</AxService>

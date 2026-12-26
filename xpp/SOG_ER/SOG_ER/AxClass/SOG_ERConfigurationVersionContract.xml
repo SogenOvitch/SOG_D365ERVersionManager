@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERConfigurationVersionContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// A version of a configuration.
+/// </summary>
+[DataContractAttribute]
+public final class SOG_ERConfigurationVersionContract
+{
+    private guid configurationGuid;
+    private str name;
+    private str description;
+    private str vendor;
+    private int versionNumber;
+    private str publicVersionNumber;
+    private str status;
+    private str versionDescription;
+    private utcdatetime versionDateTime;
+    private utcdatetime modifiedDateTime;
+    private str modifiedBy;
+    private str countryRegionCodes;
+    private guid parentGuid;
+    private str parentName;
+    private int parentVersionNumber;
+    private boolean hasModel;
+    private boolean hasModelMapping;
+    private boolean hasFormat;
+    private boolean canExport;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmConfigurationGuid</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The configuration, the same in every environment.
+    /// </summary>
+    /// <param name = "_configurationGuid">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ConfigurationGuid')]
+    public guid parmConfigurationGuid(guid _configurationGuid = configurationGuid)
+    {
+        configurationGuid = _configurationGuid;
+        return configurationGuid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmName</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The name of the configuration.
+    /// </summary>
+    /// <param name = "_name">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Name')]
+    public str parmName(str _name = name)
+    {
+        name = _name;
+        return name;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmDescription</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The description of the configuration.
+    /// </summary>
+    /// <param name = "_description">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Description')]
+    public str parmDescription(str _description = description)
+    {
+        description = _description;
+        return description;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVendor</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The provider of the configuration.
+    /// </summary>
+    /// <param name = "_vendor">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Vendor')]
+    public str parmVendor(str _vendor = vendor)
+    {
+        vendor = _vendor;
+        return vendor;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVersionNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The internal number of the version, the key with ConfigurationGuid.
+    /// </summary>
+    /// <param name = "_versionNumber">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('VersionNumber')]
+    public int parmVersionNumber(int _versionNumber = versionNumber)
+    {
+        versionNumber = _versionNumber;
+        return versionNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmPublicVersionNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The version number shown in D365.
+    /// </summary>
+    /// <param name = "_publicVersionNumber">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('PublicVersionNumber')]
+    public str parmPublicVersionNumber(str _publicVersionNumber = publicVersionNumber)
+    {
+        publicVersionNumber = _publicVersionNumber;
+        return publicVersionNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmStatus</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Draft, Completed, Shared or Discontinued.
+    /// </summary>
+    /// <param name = "_status">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('Status')]
+    public str parmStatus(str _status = status)
+    {
+        status = _status;
+        return status;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVersionDescription</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The description of the version.
+    /// </summary>
+    /// <param name = "_versionDescription">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('VersionDescription')]
+    public str parmVersionDescription(str _versionDescription = versionDescription)
+    {
+        versionDescription = _versionDescription;
+        return versionDescription;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmVersionDateTime</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// When the version was created.
+    /// </summary>
+    /// <param name = "_versionDateTime">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('VersionDateTime')]
+    public utcdatetime parmVersionDateTime(utcdatetime _versionDateTime = versionDateTime)
+    {
+        versionDateTime = _versionDateTime;
+        return versionDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmModifiedDateTime</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// When the record of the version was last changed.
+    /// </summary>
+    /// <param name = "_modifiedDateTime">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ModifiedDateTime')]
+    public utcdatetime parmModifiedDateTime(utcdatetime _modifiedDateTime = modifiedDateTime)
+    {
+        modifiedDateTime = _modifiedDateTime;
+        return modifiedDateTime;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmModifiedBy</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Who changed it last.
+    /// </summary>
+    /// <param name = "_modifiedBy">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ModifiedBy')]
+    public str parmModifiedBy(str _modifiedBy = modifiedBy)
+    {
+        modifiedBy = _modifiedBy;
+        return modifiedBy;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCountryRegionCodes</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The countries and regions, separated by commas.
+    /// </summary>
+    /// <param name = "_countryRegionCodes">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('CountryRegionCodes')]
+    public str parmCountryRegionCodes(str _countryRegionCodes = countryRegionCodes)
+    {
+        countryRegionCodes = _countryRegionCodes;
+        return countryRegionCodes;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmParentGuid</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The configuration this version derives from, empty when none.
+    /// </summary>
+    /// <param name = "_parentGuid">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ParentGuid')]
+    public guid parmParentGuid(guid _parentGuid = parentGuid)
+    {
+        parentGuid = _parentGuid;
+        return parentGuid;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmParentName</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The name of that configuration.
+    /// </summary>
+    /// <param name = "_parentName">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ParentName')]
+    public str parmParentName(str _parentName = parentName)
+    {
+        parentName = _parentName;
+        return parentName;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmParentVersionNumber</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The internal version number of the parent.
+    /// </summary>
+    /// <param name = "_parentVersionNumber">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ParentVersionNumber')]
+    public int parmParentVersionNumber(int _parentVersionNumber = parentVersionNumber)
+    {
+        parentVersionNumber = _parentVersionNumber;
+        return parentVersionNumber;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmHasModel</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The configuration holds a data model.
+    /// </summary>
+    /// <param name = "_hasModel">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('HasModel')]
+    public boolean parmHasModel(boolean _hasModel = hasModel)
+    {
+        hasModel = _hasModel;
+        return hasModel;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmHasModelMapping</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The configuration holds a model mapping.
+    /// </summary>
+    /// <param name = "_hasModelMapping">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('HasModelMapping')]
+    public boolean parmHasModelMapping(boolean _hasModelMapping = hasModelMapping)
+    {
+        hasModelMapping = _hasModelMapping;
+        return hasModelMapping;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmHasFormat</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The configuration holds a format.
+    /// </summary>
+    /// <param name = "_hasFormat">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('HasFormat')]
+    public boolean parmHasFormat(boolean _hasFormat = hasFormat)
+    {
+        hasFormat = _hasFormat;
+        return hasFormat;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCanExport</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// D365 exports it: Completed and Shared versions only.
+    /// </summary>
+    /// <param name = "_canExport">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('CanExport')]
+    public boolean parmCanExport(boolean _canExport = canExport)
+    {
+        canExport = _canExport;
+        return canExport;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

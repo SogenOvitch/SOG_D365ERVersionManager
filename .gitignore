@@ -424,3 +424,9 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# D365 Finance and Operations: build output of the X++ models
+xpp/*/bin/
+XppMetadata/
+BuildModelResult*
+BuildProjectResult*

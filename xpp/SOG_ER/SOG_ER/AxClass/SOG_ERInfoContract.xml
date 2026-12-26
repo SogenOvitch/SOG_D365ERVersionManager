@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERInfoContract</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// The environment, and what the user may do with configurations.
+/// </summary>
+[DataContractAttribute]
+public final class SOG_ERInfoContract
+{
+    private int serviceVersion;
+    private str applicationBuild;
+    private str userId;
+    private boolean canExport;
+    private boolean canImport;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>parmServiceVersion</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Raised when the service changes in a way its callers see.
+    /// </summary>
+    /// <param name = "_serviceVersion">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ServiceVersion')]
+    public int parmServiceVersion(int _serviceVersion = serviceVersion)
+    {
+        serviceVersion = _serviceVersion;
+        return serviceVersion;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmApplicationBuild</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The build of the application.
+    /// </summary>
+    /// <param name = "_applicationBuild">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('ApplicationBuild')]
+    public str parmApplicationBuild(str _applicationBuild = applicationBuild)
+    {
+        applicationBuild = _applicationBuild;
+        return applicationBuild;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmUserId</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The D365 user behind the call.
+    /// </summary>
+    /// <param name = "_userId">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('UserId')]
+    public str parmUserId(str _userId = userId)
+    {
+        userId = _userId;
+        return userId;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCanExport</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The user may export configurations.
+    /// </summary>
+    /// <param name = "_canExport">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('CanExport')]
+    public boolean parmCanExport(boolean _canExport = canExport)
+    {
+        canExport = _canExport;
+        return canExport;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>parmCanImport</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// The user may import configurations.
+    /// </summary>
+    /// <param name = "_canImport">The value.</param>
+    /// <returns>The value.</returns>
+    [DataMemberAttribute('CanImport')]
+    public boolean parmCanImport(boolean _canImport = canImport)
+    {
+        canImport = _canImport;
+        return canImport;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

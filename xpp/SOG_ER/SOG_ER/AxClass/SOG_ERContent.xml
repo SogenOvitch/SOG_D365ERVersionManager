@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERContent</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+using System.IO;
+using System.IO.Compression;
+
+/// <summary>
+/// XML as it travels in the service: gzip, then base64.
+/// </summary>
+internal static class SOG_ERContent
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>pack</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Compresses a stream.
+    /// </summary>
+    /// <param name = "_stream">The stream to read, from its position.</param>
+    /// <returns>Its content, gzip then base64.</returns>
+    internal static str pack(Stream _stream)
+    {
+        using (MemoryStream packed = new MemoryStream())
+        {
+            using (GZipStream gzip = new GZipStream(packed, CompressionMode::Compress, true))
+            {
+                _stream.CopyTo(gzip);
+            }
+            return System.Convert::ToBase64String(packed.ToArray());
+        }
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>unpack</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Reads back what pack wrote.
+    /// </summary>
+    /// <param name = "_content">Gzip then base64.</param>
+    /// <returns>The content, positioned at its start.</returns>
+    internal static MemoryStream unpack(str _content)
+    {
+        MemoryStream content = new MemoryStream();
+        using (MemoryStream packed = new MemoryStream(System.Convert::FromBase64String(_content)))
+        {
+            using (GZipStream gzip = new GZipStream(packed, CompressionMode::Decompress))
+            {
+                gzip.CopyTo(content);
+            }
+        }
+        content.Position = 0;
+        return content;
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERXmlGateway</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+using Microsoft.Dynamics365.LocalizationFramework;
+using SL = Microsoft.Dynamics365.LocalizationFramework.XppSupportLayer;
+
+/// <summary>
+/// Exports a configuration version to the XML of "Export as XML file", and imports one.
+/// </summary>
+/// <remarks>
+/// The only class of this model that depends on how Electronic Reporting works inside. Microsoft's own classes for this
+/// (ERXmlExporter, ERSolutionImporter) are internal; extending ERSolutionImportRepository gives their serializer.
+/// Microsoft does not guarantee these classes: run the tests of SOG_ERTests after every update.
+/// </remarks>
+public final class SOG_ERXmlGateway extends ERSolutionImportRepository
+{
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>getStreamBySolutionVersionID</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Not used: this class is a repository only to reach the serializer.
+    /// </summary>
+    /// <param name = "_ID">A solution version ID.</param>
+    /// <returns>Nothing.</returns>
+    public System.IO.Stream getStreamBySolutionVersionID(str _ID)
+    {
+        throw error(Error::wrongUseOfFunction(funcName()));
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>exportVersion</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Writes a configuration version as XML.
+    /// </summary>
+    /// <param name = "_version">The version to export.</param>
+    /// <returns>The XML, positioned at its start.</returns>
+    public static System.IO.MemoryStream exportVersion(ERSolutionVersionTable _version)
+    {
+        return new SOG_ERXmlGateway().serialize(_version);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>importVersion</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Imports a configuration version. Electronic Reporting replaces the draft of that configuration.
+    /// </summary>
+    /// <param name = "_stream">The XML of the version.</param>
+    /// <param name = "_skipPrerequisites">true to skip the check of the prerequisites on other configurations.</param>
+    /// <returns>The configuration.</returns>
+    public static ERSolutionTable importVersion(System.IO.Stream _stream, boolean _skipPrerequisites = false)
+    {
+        return ERSolutionTable::loadFromStream(_stream, _skipPrerequisites);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>serialize</Name>
+				<Source><![CDATA[
+    private System.IO.MemoryStream serialize(ERSolutionVersionTable _version)
+    {
+        System.IO.MemoryStream stream = new System.IO.MemoryStream();
+        ERXmlSerializer serializer = this.getXMLSerializer();
+        serializer.parmWithBinaryData(true);
+
+        ERSolutionVersion versionObject = _version.toSolutionVersion(serializer.parmIdentificationStrategy(), false, true);
+        SOG_ERXmlGateway::checkOnlyOneModel(versionObject);
+
+        serializer.parmOwnership(versionObject.createOwnershipForExport());
+        serializer.serializeToStream(versionObject, stream);
+        stream.Position = 0;
+        return stream;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>checkOnlyOneModel</Name>
+				<Source><![CDATA[
+    private static void checkOnlyOneModel(ERSolutionVersion _versionObject)
+    {
+        int modelCount = 0;
+        SL.Enumerator components = _versionObject.getEnumerator();
+
+        while (components.moveNext())
+        {
+            ERIVersion component = components.current();
+            if (component is ERDataModelVersion)
+            {
+                modelCount++;
+            }
+        }
+
+        if (modelCount > 1)
+        {
+            throw error("@ElectronicReporting:SolutionContainsMoreThanOneDataModelExportingMoreThanOneDataModelInOneSolutionIsNotImplemented");
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>

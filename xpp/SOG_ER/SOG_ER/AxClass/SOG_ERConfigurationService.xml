@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxClass xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERConfigurationService</Name>
+	<SourceCode>
+		<Declaration><![CDATA[
+/// <summary>
+/// Lists, exports and imports Electronic Reporting configurations, for D365ERVersionManager.
+/// </summary>
+/// <remarks>
+/// POST [environment]/api/services/SOG_ERServices/SOG_ERConfigurationService/[operation]
+/// </remarks>
+public final class SOG_ERConfigurationService
+{
+    private const int ServiceVersion = 1;
+}
+]]></Declaration>
+		<Methods>
+			<Method>
+				<Name>getInfo</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Tells which environment answers, and what the user may do.
+    /// </summary>
+    /// <returns>The environment and the rights of the user.</returns>
+    public SOG_ERInfoContract getInfo()
+    {
+        SOG_ERInfoContract info = new SOG_ERInfoContract();
+        info.parmServiceVersion(ServiceVersion);
+        info.parmApplicationBuild(ApplicationVersion::applBuildNo());
+        info.parmUserId(curUserId());
+        info.parmCanExport(SOG_ERConfigurationService::canUse(menuItemActionStr(ERRecordExportToXML)));
+        info.parmCanImport(SOG_ERConfigurationService::canUse(menuItemActionStr(ERSolutionImportFromXML)));
+        return info;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>getVersions</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Lists the versions of the configurations.
+    /// </summary>
+    /// <param name = "_filters">The conditions, all to be met; none for every version.</param>
+    /// <returns>The versions, by configuration then version number.</returns>
+    [AifCollectionTypeAttribute('_filters', Types::Class, classStr(SOG_ERVersionFilterContract)),
+     AifCollectionTypeAttribute('return', Types::Class, classStr(SOG_ERConfigurationVersionContract))]
+    public List getVersions(List _filters)
+    {
+        SOG_ERVersionQuery versionQuery = new SOG_ERVersionQuery();
+
+        if (_filters)
+        {
+            ListEnumerator filters = _filters.getEnumerator();
+            while (filters.moveNext())
+            {
+                versionQuery.addFilter(filters.current());
+            }
+        }
+        return versionQuery.run();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>exportVersion</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Exports a version, as the "Export as XML file" button does.
+    /// </summary>
+    /// <param name = "_configurationGuid">The configuration.</param>
+    /// <param name = "_versionNumber">The internal number of the version.</param>
+    /// <returns>The XML.</returns>
+    public SOG_ERExportContract exportVersion(guid _configurationGuid, int _versionNumber)
+    {
+        SOG_ERConfigurationService::checkCanUse(menuItemActionStr(ERRecordExportToXML));
+
+        ERSolutionVersionTable version = ERSolutionVersionTable::findByGUIDAndVersionNumber(_configurationGuid, _versionNumber, false, true);
+        if (!version)
+        {
+            throw error(strFmt("There is no version %1 of configuration %2.", _versionNumber, guid2Str(_configurationGuid)));
+        }
+        if (!version.canExportSolutionVersion())
+        {
+            throw error(strFmt("Version %1 of '%2' is %3: only completed and shared versions are exported.",
+                version.PublicVersionNumber, version.Name, version.Status));
+        }
+
+        SOG_ERExportContract result = new SOG_ERExportContract();
+        using (System.IO.MemoryStream stream = SOG_ERXmlGateway::exportVersion(version))
+        {
+            result.parmLength(stream.Length);
+            result.parmContent(SOG_ERContent::pack(stream));
+        }
+        return result;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>importVersion</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Imports a version, as the "Load from XML file" button does.
+    /// </summary>
+    /// <param name = "_content">The XML of the version, gzip then base64.</param>
+    /// <param name = "_skipPrerequisites">true to skip the check of the prerequisites on other configurations.</param>
+    /// <returns>What was imported, or the errors when nothing was.</returns>
+    /// <remarks>
+    /// Electronic Reporting deletes the draft of that configuration and makes a new one from the version imported. The
+    /// errors come back in the result: a service that throws answers with a message that says nothing.
+    /// </remarks>
+    public SOG_ERImportResultContract importVersion(str _content, boolean _skipPrerequisites)
+    {
+        SOG_ERImportResultContract result = new SOG_ERImportResultContract();
+        int firstLine = infologLine() + 1;
+
+        SOG_ERConfigurationService::checkCanUse(menuItemActionStr(ERSolutionImportFromXML));
+
+        try
+        {
+            using (System.IO.MemoryStream stream = SOG_ERContent::unpack(_content))
+            {
+                ERSolutionTable solution = SOG_ERXmlGateway::importVersion(stream, _skipPrerequisites);
+                result.parmConfigurationGuid(solution.GUID);
+                result.parmName(solution.Name);
+            }
+            result.parmSuccess(true);
+        }
+        catch (Exception::CLRError)
+        {
+            System.Exception clrException = CLRInterop::getLastException();
+            while (clrException.InnerException)
+            {
+                clrException = clrException.InnerException;
+            }
+            error(clrException.Message);
+        }
+        catch
+        {
+            // The errors are in the infolog
+            result.parmSuccess(false);
+        }
+
+        result.parmMessages(SOG_ERConfigurationService::messagesFrom(firstLine));
+        return result;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>messagesFrom</Name>
+				<Source><![CDATA[
+    private static List messagesFrom(int _firstLine)
+    {
+        List messages = new List(Types::String);
+
+        if (infologLine() >= _firstLine)
+        {
+            SysInfologEnumerator lines = SysInfologEnumerator::newData(infolog.copy(_firstLine, infologLine()));
+            while (lines.moveNext())
+            {
+                messages.addEnd(SysInfologMessageStruct::construct(lines.currentMessage()).message());
+            }
+        }
+        return messages;
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>canUse</Name>
+				<Source><![CDATA[
+    private static boolean canUse(MenuItemName _actionMenuItem)
+    {
+        return hasMenuItemAccess(_actionMenuItem, MenuItemType::Action);
+    }
+
+]]></Source>
+			</Method>
+			<Method>
+				<Name>checkCanUse</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Asks for the right the standard button asks for: the service must not be a way around it.
+    /// </summary>
+    /// <param name = "_actionMenuItem">The menu item of the button.</param>
+    private static void checkCanUse(MenuItemName _actionMenuItem)
+    {
+        if (!SOG_ERConfigurationService::canUse(_actionMenuItem))
+        {
+            throw error(strFmt("User %1 has no access to '%2'.", curUserId(), _actionMenuItem));
+        }
+    }
+
+]]></Source>
+			</Method>
+		</Methods>
+	</SourceCode>
+</AxClass>
