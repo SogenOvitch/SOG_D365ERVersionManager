@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <AxSecurityPrivilege xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
 	<Name>SOG_ERConfigurationExport</Name>
-	<Label>List and export ER configurations by service</Label>
+	<Label>@SOG_ER:SOG_ERConfigurationExport</Label>
 	<DataEntityPermissions />
 	<DirectAccessPermissions />
 	<EntryPoints>

@@ -47,7 +47,7 @@ public final class SOG_ERConfigurationService
      AifCollectionTypeAttribute('return', Types::Class, classStr(SOG_ERConfigurationVersionContract))]
     public List getVersions(List _filters)
     {
-        SOG_ERVersionQuery versionQuery = new SOG_ERVersionQuery();
+        SOG_ERVersionQuery versionQuery = SOG_ERVersionQuery::construct();
 
         if (_filters)
         {
@@ -78,11 +78,11 @@ public final class SOG_ERConfigurationService
         ERSolutionVersionTable version = ERSolutionVersionTable::findByGUIDAndVersionNumber(_configurationGuid, _versionNumber, false, true);
         if (!version)
         {
-            throw error(strFmt("There is no version %1 of configuration %2.", _versionNumber, guid2Str(_configurationGuid)));
+            throw error(strFmt("@SOG_ER:NoVersionOfConfig", _versionNumber, guid2Str(_configurationGuid)));
         }
         if (!version.canExportSolutionVersion())
         {
-            throw error(strFmt("Version %1 of '%2' is %3: only completed and shared versions are exported.",
+            throw error(strFmt("@SOG_ER:OnlyCompletedAndSharedVersionsAreExported",
                 version.PublicVersionNumber, version.Name, version.Status));
         }
 
@@ -189,7 +189,7 @@ public final class SOG_ERConfigurationService
     {
         if (!SOG_ERConfigurationService::canUse(_actionMenuItem))
         {
-            throw error(strFmt("User %1 has no access to '%2'.", curUserId(), _actionMenuItem));
+            throw error(strFmt("@SOG_ER:UserHasNoAccessTo", curUserId(), _actionMenuItem));
         }
     }
 

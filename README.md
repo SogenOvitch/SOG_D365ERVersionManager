@@ -66,7 +66,7 @@ ready, what is already there, what D365 would refuse and why, and the draft it w
 | Where | What |
 |---|---|
 | Your computer | Windows 10 or 11, 64-bit. The tool brings its own .NET runtime |
-| Each environment | The [SOG_ER model](#2-the-sog_er-model-in-each-environment), and a D365 user with its duties |
+| Each environment | The [SOG_ER model](#2-the-sog_er-model-in-each-environment), and a D365 user with its role |
 | To build the model | A development environment (devbox) |
 
 ## Installation
@@ -94,7 +94,8 @@ standard ER classes. It changes no standard object and adds no table.
 iisreset
 ```
 
-The script copies the model into the packages folder and compiles it. No database synchronization is needed. Without
+The script copies the model into the packages folder and compiles it. A *System administrator* can use it at once; for
+the [role](#2-the-sog_er-model-in-each-environment) of the other users, synchronize the database from Visual Studio. Without
 `-Mode Copy` it links the packages folder to this one instead, for changing the X++ code: do not move the folder afterwards.
 
 **On a sandbox or production environment**, SOG_ER goes in a deployable package, like any other model:
@@ -103,7 +104,11 @@ The script copies the model into the packages folder and compiles it. No databas
 - or make the package on a devbox: `.\xpp\package-SOG_ER.ps1 -Output C:\Temp`. It has to be on the same platform version as
   the environment, or an earlier one: the name of the package says which. The same script writes an `.axmodel` file.
 
-**Then give the rights**, to a role of the users who need them. A *System administrator* has them already.
+**Then give the rights** to the users who need them. A *System administrator* has them already. The others need both:
+
+- the role *ER configuration manager by service* (`SOG_ERConfigurationManager`), or one of its duties in a role of yours;
+- the standard rights to export and import configurations in D365, for example the role *Electronic reporting developer*. The
+  service refuses what the user may not do in the *Configurations* page.
 
 | Duty | Lets a user |
 |---|---|
@@ -238,13 +243,14 @@ about signing in to an environment is in [D365KnowledgeBase.SignIn](https://www.
 src\D365ERVersionManager         The window (WPF, .NET 10)
 src\D365ERVersionManager.Core    Clients, sign-in, service, view models
 tests\                           xUnit: dotnet test
+tests\two-devboxes.md            Trying it between two devboxes: a checklist
 xpp\SOG_ER                       The X++ model
 xpp\SOG_ERTests                  Its tests, for a devbox
 ```
 
 ## Limitations
 
-- Tried from end to end on a one-box development environment. Environments in the cloud use the same service and Microsoft's
+- Tried from end to end between two one-box development environments. Environments in the cloud use the same service and Microsoft's
   documented sign-in, but have not been tried yet: start with a sandbox.
 - The check does not look at the prerequisites on D365 itself (application version, KB articles). D365 does, and refuses.
 - Versions are not completed, shared or deleted from here: do it in D365.
@@ -255,7 +261,7 @@ xpp\SOG_ERTests                  Its tests, for a devbox
 |---|---|
 | *The environment has no SOG_ER service* | Install the [model](#2-the-sog_er-model-in-each-environment). On a devbox, run `iisreset` after it |
 | *The environment refused the sign-in* | The account is not a user of that D365, or is disabled |
-| *... has no right to call SOG_ER there* | Give a role of the user the [duties](#2-the-sog_er-model-in-each-environment) |
+| *... has no right to call SOG_ER there* | Give the user the [role](#2-the-sog_er-model-in-each-environment) |
 | *This application is not allowed to call this environment* | On a devbox, use **Detect**. Elsewhere, see [Sign in](#sign-in) |
 | *A Conditional Access policy of the directory refuses this sign-in* | Use an application registered by the client, see [Sign in](#sign-in) |
 | *Unknown*, after an import | The environment did not answer, and may have gone on: wait a little, then **Check** again |

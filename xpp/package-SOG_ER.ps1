@@ -74,6 +74,8 @@ try {
         Get-Content $log | Where-Object { $_ -match '^(Errors|Warnings)|Compile Error' } | ForEach-Object { Write-Host $_ }
         throw "The build of SOG_ER failed (xppc exit code $LASTEXITCODE)."
     }
+    $labels = & (Join-Path $bin 'LabelC.exe') "-metadata=$metadata" "-output=$model" '-modelmodule=SOG_ER'
+    if ($LASTEXITCODE -ne 0) { $labels | Out-Host; throw "The labels of SOG_ER could not be compiled (LabelC exit code $LASTEXITCODE)." }
 
     Write-Host 'Making the deployable package'
     # What Visual Studio and the build environment run: one package per module, joined, then put into the installer of D365

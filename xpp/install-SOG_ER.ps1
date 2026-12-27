@@ -10,7 +10,8 @@
     2. builds it with the X++ compiler (xppc) of that packages folder, as Visual Studio's "Build model" does;
     3. says what is left: restart the web service (iisreset) so the AOS loads the new model, and refresh the models
        in Visual Studio (Dynamics 365, Model management, Refresh models) to see it there.
-    Nothing else is changed: no database synchronization is needed (the model has no table and no data entity).
+    Nothing else is changed: the model has no table and no data entity. Its security role reaches D365 with the next
+    database synchronization, which a system administrator does not need.
 
     Run it as administrator on the devbox, with Visual Studio closed or the model not open. For other environments
     build a deployable package of SOG_ER from Visual Studio or the build pipeline instead, without SOG_ERTests.
@@ -85,7 +86,7 @@ function Install-Package([string] $model) {
     }
     else {
         Copy-Item -Recurse $source $target
-        Get-ChildItem $target -Directory -Recurse | Where-Object { $_.Name -in 'bin', 'XppMetadata' } | Remove-Item -Recurse -Force
+        Get-ChildItem $target -Directory -Recurse | Where-Object { $_.Name -in 'bin', 'XppMetadata', 'Resources' } | Remove-Item -Recurse -Force
         Write-Host "Copied $source to $target."
     }
 
@@ -97,6 +98,11 @@ function Install-Package([string] $model) {
     $exit = $LASTEXITCODE
     Get-Content $log | Where-Object { $_ -match '^(Errors|Warnings)|Compile Error' } | ForEach-Object { Write-Host $_ }
     if ($exit -ne 0) { throw "The build of $model failed (xppc exit code $exit): see $log." }
+    # The X++ compiler leaves the label files out: without this, D365 shows the ids instead of the texts
+    if (Test-Path (Join-Path $target "$model\AxLabelFile")) {
+        $labels = & (Join-Path $PackagesFolder 'bin\LabelC.exe') "-metadata=$PackagesFolder" "-output=$target" "-modelmodule=$model"
+        if ($LASTEXITCODE -ne 0) { $labels | Out-Host; throw "The labels of $model could not be compiled (LabelC exit code $LASTEXITCODE)." }
+    }
     Write-Host "Built $model into $output."
 }
 
@@ -110,4 +116,4 @@ if ($Uninstall) {
 Install-Package 'SOG_ER'
 if ($Tests) { Install-Package 'SOG_ERTests' }
 
-Write-Host 'Left to do: restart the web service (iisreset), then refresh the models in Visual Studio.'
+Write-Host 'Left to do: restart the web service (iisreset), then refresh the models in Visual Studio. For the security role, synchronize the database.'

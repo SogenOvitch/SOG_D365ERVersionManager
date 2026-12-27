@@ -22,12 +22,26 @@ internal final class SOG_ERVersionQuery
 ]]></Declaration>
 		<Methods>
 			<Method>
+				<Name>construct</Name>
+				<Source><![CDATA[
+    /// <summary>
+    /// Creates the query, without any filter.
+    /// </summary>
+    /// <returns>The query.</returns>
+    public static SOG_ERVersionQuery construct()
+    {
+        return new SOG_ERVersionQuery();
+    }
+
+]]></Source>
+			</Method>
+			<Method>
 				<Name>new</Name>
 				<Source><![CDATA[
     /// <summary>
     /// Creates the query, without any filter.
     /// </summary>
-    public void new()
+    protected void new()
     {
         query = new Query();
 
@@ -108,7 +122,7 @@ internal final class SOG_ERVersionQuery
                 versionSource.addRange(fieldNum(ERSolutionVersionTable, ModifiedBy)).value(range);
                 break;
             default:
-                throw error(strFmt("Configuration versions cannot be filtered on '%1'.", _filter.parmField()));
+                throw error(strFmt("@SOG_ER:ConfigVersionCannotBeFiltered", _filter.parmField()));
         }
     }
 
@@ -329,7 +343,7 @@ internal final class SOG_ERVersionQuery
 				<Source><![CDATA[
     private static Exception unreadable(str _range)
     {
-        return error(strFmt("The filter '%1' cannot be read.", _range));
+        return error(strFmt("@SOG_ER:FilterCannotBeRead", _range));
     }
 
 ]]></Source>

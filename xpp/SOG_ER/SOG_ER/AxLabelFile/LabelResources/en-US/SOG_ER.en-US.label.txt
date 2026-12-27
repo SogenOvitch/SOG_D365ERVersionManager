@@ -1,0 +1,18 @@
+﻿ConfigVersionCannotBeFiltered=Configuration versions cannot be filtered on '%1'.
+ ;SOG_ER
+FilterCannotBeRead=The filter '%1' cannot be read.
+ ;SOG_ER
+NoVersionOfConfig=There is no version %1 of configuration %2.
+ ;SOG_ER
+OnlyCompletedAndSharedVersionsAreExported=Version %1 of '%2' is %3: only completed and shared versions are exported.
+ ;SOG_ER
+SOG_ERConfigurationExport=List and export ER configurations by service
+ ;SOG_ER
+SOG_ERConfigurationImport=Import ER configurations by service
+ ;SOG_ER
+SOG_ERConfigurationManager=ER configuration manager by service
+ ;SOG_ER
+SOG_ERConfigurationManagerDescription=Lists, exports and imports ER configurations by service, with the standard rights on Electronic reporting
+ ;SOG_ER
+UserHasNoAccessTo=User %1 has no access to '%2'.
+ ;SOG_ER

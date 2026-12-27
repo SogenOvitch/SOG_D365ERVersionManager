@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AxSecurityRole xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>SOG_ERConfigurationManager</Name>
+	<Description>@SOG_ER:SOG_ERConfigurationManagerDescription</Description>
+	<Label>@SOG_ER:SOG_ERConfigurationManager</Label>
+	<DirectAccessPermissions />
+	<Duties>
+		<AxSecurityDutyReference>
+			<Name>SOG_ERConfigurationExport</Name>
+		</AxSecurityDutyReference>
+		<AxSecurityDutyReference>
+			<Name>SOG_ERConfigurationImport</Name>
+		</AxSecurityDutyReference>
+	</Duties>
+	<Privileges />
+	<SubRoles />
+</AxSecurityRole>
