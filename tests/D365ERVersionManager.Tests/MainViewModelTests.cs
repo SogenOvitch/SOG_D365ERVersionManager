@@ -6,6 +6,7 @@ using D365ERVersionManager.Core.Authentication;
 using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Configurations;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.SignIn;
 using D365ERVersionManager.Core.ViewModels;
 using D365KnowledgeBase.ERCore;
 

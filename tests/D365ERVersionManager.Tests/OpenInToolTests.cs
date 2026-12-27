@@ -7,6 +7,7 @@ using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Configurations;
 using D365ERVersionManager.Core.Service;
 using D365ERVersionManager.Core.ViewModels;
+using D365KnowledgeBase.SignIn;
 
 namespace D365ERVersionManager.Tests;
 

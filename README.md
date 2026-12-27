@@ -231,7 +231,8 @@ standard ER classes: a file downloaded here is the one D365 exports.
 
 The checks before an import are those of D365: a version number is never replaced, the version a configuration is based on has
 to be there exactly, and its prerequisites at least in the version asked for. They are in the
-[D365KnowledgeBase.ERCore](https://www.nuget.org/packages/D365KnowledgeBase.ERCore) package, for other tools to use.
+[D365KnowledgeBase.ERCore](https://www.nuget.org/packages/D365KnowledgeBase.ERCore) package, for other tools to use. What it knows
+about signing in to an environment is in [D365KnowledgeBase.SignIn](https://www.nuget.org/packages/D365KnowledgeBase.SignIn).
 
 ```
 src\D365ERVersionManager         The window (WPF, .NET 10)
@@ -256,7 +257,7 @@ xpp\SOG_ERTests                  Its tests, for a devbox
 | *The environment refused the sign-in* | The account is not a user of that D365, or is disabled |
 | *... has no right to call SOG_ER there* | Give a role of the user the [duties](#2-the-sog_er-model-in-each-environment) |
 | *This application is not allowed to call this environment* | On a devbox, use **Detect**. Elsewhere, see [Sign in](#sign-in) |
-| *A Conditional Access policy of the client refuses this sign-in* | Use an application registered by the client, see [Sign in](#sign-in) |
+| *A Conditional Access policy of the directory refuses this sign-in* | Use an application registered by the client, see [Sign in](#sign-in) |
 | *Unknown*, after an import | The environment did not answer, and may have gone on: wait a little, then **Check** again |
 
 ## License

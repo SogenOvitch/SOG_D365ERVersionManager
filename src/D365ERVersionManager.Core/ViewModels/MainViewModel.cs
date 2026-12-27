@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using D365ERVersionManager.Core.Authentication;
 using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Configurations;
+using D365KnowledgeBase.SignIn;
 using D365ERVersionManager.Core.Service;
 using D365KnowledgeBase.ERCore;
 using WpfKit.Companions;
@@ -309,7 +310,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Fills what is empty; what was typed stays.</summary>
     private async Task<EnvironmentSignIn?> FillSignInAsync(EnvironmentViewModel environment, CancellationToken cancellationToken)
     {
-        EnvironmentSignIn? signIn = await _probe.DetectAsync(environment.Profile, cancellationToken);
+        EnvironmentSignIn? signIn = await _probe.DetectAsync(environment.Profile.Url, cancellationToken);
         if (signIn is null) return null;
         if (environment.Client.TenantId.Length == 0 && signIn.Tenant is { } tenant) environment.Client.TenantId = tenant;
         if (environment.TokenResource.Length == 0) environment.TokenResource = signIn.TokenResource;

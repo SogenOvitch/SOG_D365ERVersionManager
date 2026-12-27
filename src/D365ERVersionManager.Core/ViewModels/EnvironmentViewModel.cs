@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.SignIn;
 
 namespace D365ERVersionManager.Core.ViewModels;
 

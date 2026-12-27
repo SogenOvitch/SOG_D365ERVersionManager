@@ -1,5 +1,5 @@
 using D365ERVersionManager.Core.Authentication;
-using D365ERVersionManager.Core.Clients;
+using D365KnowledgeBase.SignIn;
 
 namespace D365ERVersionManager.Tests;
 
@@ -10,7 +10,7 @@ public class SignInTests
     {
         EnvironmentSignIn? signIn = EnvironmentProbe.Read(new Uri(
             "https://login.microsoftonline.com/contoso.com/wsfed?wa=wsignin1.0&wtrealm=spn%3a00000015-0000-0000-c000-000000000000&wctx=x"));
-        Assert.Equal(new EnvironmentSignIn("contoso.com", string.Empty), signIn);
+        Assert.Equal(("contoso.com", string.Empty), (signIn!.Tenant, signIn.TokenResource));
     }
 
     [Fact]
@@ -18,7 +18,7 @@ public class SignInTests
     {
         EnvironmentSignIn? signIn = EnvironmentProbe.Read(new Uri(
             "https://login.windows.net/contoso.com/wsfed?wa=wsignin1.0&wtrealm=spn%3a11111111-2222-3333-4444-555555555555"));
-        Assert.Equal(new EnvironmentSignIn("contoso.com", "11111111-2222-3333-4444-555555555555"), signIn);
+        Assert.Equal(("contoso.com", "11111111-2222-3333-4444-555555555555"), (signIn!.Tenant, signIn.TokenResource));
     }
 
     [Fact]
@@ -34,22 +34,21 @@ public class SignInTests
     [InlineData("https://devbox", "11111111-2222-3333-4444-555555555555", "11111111-2222-3333-4444-555555555555/.default")]
     [InlineData("https://devbox", "api://devbox/", "api://devbox/.default")]
     public void TheTokenIsAskedForTheResource(string url, string resource, string scope) =>
-        Assert.Equal(scope, MsalTokenProvider.ScopeOf(new EnvironmentProfile { Url = url, TokenResource = resource }));
+        Assert.Equal(scope, SignInTarget.ScopeFor(url, resource));
 
     [Theory]
-    [InlineData("", "", SignInDefaults.ClientId)]                                             // the cloud: the one of Microsoft
+    [InlineData("", "", SignInTarget.PowerShellApplicationId)]                                             // the cloud: the one of Microsoft
     [InlineData("", "11111111-2222-3333-4444-555555555555", "11111111-2222-3333-4444-555555555555")]   // a devbox: its own
     [InlineData("mine", "11111111-2222-3333-4444-555555555555", "mine")]
     [InlineData("mine", "", "mine")]
     public void TheApplicationFollowsTheEnvironment(string ofClient, string resource, string expected) =>
-        Assert.Equal(expected, MsalTokenProvider.ApplicationIdOf(
-            new ClientProfile { ApplicationId = ofClient }, new EnvironmentProfile { Url = "https://x", TokenResource = resource }));
+        Assert.Equal(expected, SignInTarget.ApplicationIdFor(ofClient, resource));
 
     [Fact]
     public void ErrorsOfTheSetupSayWhatToDo()
     {
         string message = SignInErrors.Explain("invalid_resource", "AADSTS500011: The resource principal named https://x was not found.");
-        Assert.StartsWith("The client's directory does not know this environment", message);
+        Assert.StartsWith("The directory does not know this environment", message);
         Assert.EndsWith("(AADSTS500011)", message);
     }
 

@@ -5,6 +5,7 @@ using System.Windows.Interop;
 using D365ERVersionManager.Core.Authentication;
 using D365ERVersionManager.Core.Service;
 using D365ERVersionManager.Core.ViewModels;
+using D365KnowledgeBase.SignIn;
 using WpfKit.Settings;
 
 namespace D365ERVersionManager;

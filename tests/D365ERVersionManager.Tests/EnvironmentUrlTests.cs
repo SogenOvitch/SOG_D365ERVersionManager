@@ -1,4 +1,4 @@
-using D365ERVersionManager.Core.Clients;
+using D365KnowledgeBase.SignIn;
 
 namespace D365ERVersionManager.Tests;
 

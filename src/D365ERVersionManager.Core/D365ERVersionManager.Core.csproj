@@ -16,6 +16,8 @@
     <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.94.0" />
     <!-- How Electronic Reporting treats versions: statuses, import checks and order; reads the prerequisites of an export. -->
     <PackageReference Include="D365KnowledgeBase.ERCore" Version="1.0.0" />
+    <!-- How to sign in to an environment: its directory, the application and scope to ask for, what the errors mean. -->
+    <PackageReference Include="D365KnowledgeBase.SignIn" Version="1.0.0" />
     <!-- ActivityTracker, TreeSearch, CompanionTool; WpfKit.Core has no WPF, as this project. -->
     <PackageReference Include="WpfKit.Core" Version="1.2.0" />
   </ItemGroup>

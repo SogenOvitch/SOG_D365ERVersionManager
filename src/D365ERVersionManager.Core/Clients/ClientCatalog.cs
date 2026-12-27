@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.SignIn;
 
 namespace D365ERVersionManager.Core.Clients;
 
@@ -17,7 +18,7 @@ public sealed class ClientProfile
     /// <summary>The directory (domain or id); empty: the one of the account that signs in.</summary>
     public string TenantId { get; set; } = string.Empty;
 
-    /// <summary>The Entra application to sign in with; empty: see <see cref="Authentication.MsalTokenProvider.ApplicationIdOf"/>.</summary>
+    /// <summary>The Entra application to sign in with; empty: see <see cref="SignInTarget.ApplicationIdFor"/>.</summary>
     public string ApplicationId { get; set; } = string.Empty;
 
     public SignInMethod SignInMethod { get; set; } = SignInMethod.Windows;

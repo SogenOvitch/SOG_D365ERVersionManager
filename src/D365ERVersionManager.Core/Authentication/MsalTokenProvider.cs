@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using D365ERVersionManager.Core.Clients;
+using D365KnowledgeBase.SignIn;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Client.Broker;
 using Microsoft.Identity.Client.Extensions.Msal;
@@ -21,7 +22,7 @@ public sealed class MsalTokenProvider(string cacheFile, Func<IntPtr> ownerWindow
     public async Task<SignInResult> GetTokenAsync(ClientProfile client, EnvironmentProfile environment, bool ignoreCached = false,
                                                   CancellationToken cancellationToken = default)
     {
-        string[] scopes = [ScopeOf(environment)];
+        string[] scopes = [SignInTarget.ScopeFor(environment.Url, environment.TokenResource)];
         try
         {
             IPublicClientApplication application = await BuildAsync(client, ApplicationIdOf(client, environment));
@@ -62,21 +63,8 @@ public sealed class MsalTokenProvider(string cacheFile, Func<IntPtr> ownerWindow
         }
     }
 
-    /// <summary>
-    /// The application to sign in with: the client's own; without one, that of the environment when it has its own (a devbox),
-    /// else Microsoft's. Microsoft's only calls what Microsoft lets it call: a devbox's application is refused (AADSTS650057).
-    /// </summary>
-    public static string ApplicationIdOf(ClientProfile client, EnvironmentProfile environment) =>
-        client.ApplicationId.Length > 0 ? client.ApplicationId
-        : Guid.TryParse(environment.TokenResource, out _) ? environment.TokenResource
-        : SignInDefaults.ClientId;
-
-    /// <summary>The permissions asked for: those the application was given on the environment.</summary>
-    public static string ScopeOf(EnvironmentProfile environment)
-    {
-        string resource = environment.TokenResource.Length > 0 ? environment.TokenResource : environment.Url;
-        return resource.TrimEnd('/') + "/.default";
-    }
+    private static string ApplicationIdOf(ClientProfile client, EnvironmentProfile environment) =>
+        SignInTarget.ApplicationIdFor(client.ApplicationId, environment.TokenResource);
 
     private static async Task<IAccount?> AccountOfAsync(IPublicClientApplication application, ClientProfile client) =>
         client.AccountId is { Length: > 0 } id ? await application.GetAccountAsync(id) : null;
@@ -86,7 +74,7 @@ public sealed class MsalTokenProvider(string cacheFile, Func<IntPtr> ownerWindow
 
     private async Task<IPublicClientApplication> BuildAsync(ClientProfile client, string applicationId)
     {
-        string tenant = client.TenantId.Length > 0 ? client.TenantId : SignInDefaults.Tenant;
+        string tenant = client.TenantId.Length > 0 ? client.TenantId : SignInTarget.AnyTenant;
 
         IPublicClientApplication application = _applications.GetOrAdd((applicationId, tenant, client.SignInMethod), key =>
         {
