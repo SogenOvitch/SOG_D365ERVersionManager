@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Configurations;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.ERCore;
 using WpfKit.Search;
 
 namespace D365ERVersionManager.Core.ViewModels;
@@ -148,7 +149,7 @@ public sealed partial class ConfigurationsViewModel : ObservableObject
     }
 
     private static ConfigurationViewModel[] Sort(IEnumerable<ConfigurationViewModel> configurations) =>
-        [.. configurations.OrderBy(c => c.Rank).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)];
+        [.. configurations.OrderBy(c => c.MainKind).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)];
 
     private static IEnumerable<ConfigurationViewModel> WithChildren(ConfigurationViewModel configuration) =>
         configuration.Children.SelectMany(WithChildren).Prepend(configuration);

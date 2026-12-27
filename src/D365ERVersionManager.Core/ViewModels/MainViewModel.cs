@@ -8,11 +8,13 @@ using D365ERVersionManager.Core.Authentication;
 using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Configurations;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.ERCore;
 using WpfKit.Companions;
 using WpfKit.Status;
 
 namespace D365ERVersionManager.Core.ViewModels;
 
+/// <summary>The clients, their environments, and what is done with them. The import is in a file of its own.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private const string AnalyzerName = "D365ERAnalyzer";
@@ -45,10 +47,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ActivityTracker Activities { get; } = new();
 
-    /// <summary>Asks the user before something is removed; the window sets it. Without it, nothing is.</summary>
+    /// <summary>Asks the user before something is removed or imported; the window sets it. Without it, nothing is.</summary>
     public Func<string, bool> Confirm { get; set; } = _ => false;
 
-    /// <summary>Shows a folder to the user; the window sets it.</summary>
+    /// <summary>Shows a folder, or a file, to the user; the window sets it.</summary>
     public Action<string> ShowFolder { get; set; } = _ => { };
 
     /// <summary>Where D365ERAnalyzer and D365ERDiffTool, or shortcuts to them, are looked for.</summary>
@@ -62,7 +64,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SelectedClient), nameof(SelectedEnvironment))]
     [NotifyCanExecuteChangedFor(nameof(AddEnvironmentCommand), nameof(RemoveCommand), nameof(ConnectCommand), nameof(DetectCommand),
                                 nameof(SyncCommand), nameof(DownloadCommand), nameof(AnalyzeCommand), nameof(CompareCommand),
-                                nameof(CancelCommand), nameof(OpenFolderCommand), nameof(SignOutCommand))]
+                                nameof(CancelCommand), nameof(OpenFolderCommand), nameof(SignOutCommand), nameof(CheckImportCommand),
+                                nameof(ImportCommand), nameof(OpenImportLogCommand))]
     public partial object? SelectedItem { get; set; }
 
     public EnvironmentViewModel? SelectedEnvironment => SelectedItem as EnvironmentViewModel;
@@ -137,16 +140,23 @@ public sealed partial class MainViewModel : ObservableObject
     private Task SyncAsync() => RunAsync(async (environment, cancellationToken) =>
     {
         // First: a filter that cannot be read is not worth a sign-in
-        IReadOnlyList<ErVersionFilter> filters = environment.Configurations.FiltersToSend();
+        _ = environment.Configurations.FiltersToSend();
         using ActivityTracker.Activity activity = Activities.Begin($"Connecting to {environment.Name}...");
         if (!environment.IsConnected) await ReadInfoAsync(environment, cancellationToken);
 
+        int count = await ListAsync(environment, activity, cancellationToken);
+        Show($"{environment.Name}: {count} versions listed.");
+    });
+
+    private async Task<int> ListAsync(EnvironmentViewModel environment, ActivityTracker.Activity activity, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ErVersionFilter> filters = environment.Configurations.FiltersToSend();
         activity.Text = $"Listing the configurations of {environment.Name}...";
         IReadOnlyList<ErConfigurationVersion> versions =
             await _service.GetVersionsAsync(environment.Client.Profile, environment.Profile, filters, cancellationToken);
         environment.Configurations.Take(new VersionList(DateTime.UtcNow, filters, versions));
-        Show($"{environment.Name}: {versions.Count} versions listed.");
-    });
+        return versions.Count;
+    }
 
     /// <summary>Downloads the XML of the versions ticked. One that fails stays ticked and does not stop the others.</summary>
     [RelayCommand(CanExecute = nameof(CanDownload), AllowConcurrentExecutions = true)]
@@ -179,8 +189,8 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task AnalyzeAsync()
     {
         EnvironmentViewModel environment = SelectedEnvironment!;
-        VersionViewModel[] versions = [.. environment.Configurations.Ticked.OrderBy(v => v.Configuration.Rank)];
-        if (versions.GroupBy(v => v.Configuration.Rank).Any(kind => kind.Count() > 1))
+        VersionViewModel[] versions = [.. environment.Configurations.Ticked.OrderBy(v => v.Configuration.MainKind)];
+        if (versions.GroupBy(v => v.Configuration.MainKind).Any(kind => kind.Count() > 1))
         {
             ShowError($"{AnalyzerName} shows one model, one model mapping and one format: tick at most one of each.");
             return;
@@ -331,6 +341,8 @@ public sealed partial class MainViewModel : ObservableObject
         AnalyzeCommand.NotifyCanExecuteChanged();
         CompareCommand.NotifyCanExecuteChanged();
         OpenFolderCommand.NotifyCanExecuteChanged();     // raised for a new address too
+        ImportCommand.NotifyCanExecuteChanged();
+        OpenImportLogCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>One thing at a time on an environment; another one can be busy meanwhile.</summary>
@@ -338,7 +350,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         environment.Running = running;
         foreach (IRelayCommand command in (IRelayCommand[])[ConnectCommand, DetectCommand, SyncCommand, DownloadCommand, AnalyzeCommand,
-                                                                   CompareCommand, CancelCommand])
+                                                                   CompareCommand, CancelCommand, CheckImportCommand, ImportCommand])
             command.NotifyCanExecuteChanged();
     }
 
@@ -385,7 +397,7 @@ public sealed partial class MainViewModel : ObservableObject
             ShowError($"{names} cannot be reached: {exception.Message}");
         }
         // After the filters: the files, and a tool that does not start
-        catch (Exception exception) when (exception is SignInException or ErServiceException or FormatException
+        catch (Exception exception) when (exception is SignInException or ErServiceException or FormatException or InvalidDataException
                                               or IOException or UnauthorizedAccessException or Win32Exception)
         {
             ShowError(exception.Message);

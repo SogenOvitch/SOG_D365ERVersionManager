@@ -1,6 +1,7 @@
 using System.Net;
 using D365ERVersionManager.Core.Authentication;
 using D365ERVersionManager.Core.Clients;
+using D365KnowledgeBase.ERCore;
 
 namespace D365ERVersionManager.Tests;
 
@@ -84,14 +85,13 @@ internal static class Versions
     public static readonly Guid Format = new("00000003-0000-0000-0000-000000000000");
 
     /// <summary>A version of one of the three, based on version 1 of the model except for the model itself.</summary>
-    public static D365ERVersionManager.Core.Service.ErConfigurationVersion Of(Guid configuration, int number, string status = "Completed") => new()
+    public static ErConfigurationVersion Of(Guid configuration, int number, ErVersionStatus status = ErVersionStatus.Completed) => new()
     {
         ConfigurationGuid = configuration,
         Name = configuration == Model ? "Invoice" : configuration == Mapping ? "Invoice mapping" : "A format",
         VersionNumber = number,
         PublicVersionNumber = configuration == Model ? $"{number}" : $"1.{number}",
         Status = status,
-        CanExport = status is "Completed" or "Shared",
         VersionDateTime = new DateTime(2026, 1, number, 0, 0, 0, DateTimeKind.Utc),
         ModifiedDateTime = new DateTime(2026, 1, number, 0, 0, 0, DateTimeKind.Utc),
         ParentGuid = configuration == Model ? Guid.Empty : Model,
@@ -101,4 +101,11 @@ internal static class Versions
         HasModelMapping = configuration == Mapping,
         HasFormat = configuration == Format,
     };
+
+    /// <summary>The version, changed.</summary>
+    public static ErConfigurationVersion With(this ErConfigurationVersion version, Action<ErConfigurationVersion> change)
+    {
+        change(version);
+        return version;
+    }
 }

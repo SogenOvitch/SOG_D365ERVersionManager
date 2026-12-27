@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.ERCore;
+using D365KnowledgeBase.ERParser;
 using WpfKit.Search;
 
 namespace D365ERVersionManager.Core.ViewModels;
@@ -23,14 +25,9 @@ public sealed partial class ConfigurationViewModel : ObservableObject, ISearchab
 
     public string Vendor => Latest.Vendor;
 
-    /// <summary>What it holds: a model, a model mapping, a format, or several.</summary>
-    public string Kind => string.Join(", ", new[]
-    {
-        Latest.HasModel ? "model" : null, Latest.HasModelMapping ? "model mapping" : null, Latest.HasFormat ? "format" : null,
-    }.Where(k => k is not null));
+    public string Kind => Latest.Contents;
 
-    /// <summary>Models, then model mappings, then formats. A model or a format can carry its own mapping: it stays what it is.</summary>
-    internal int Rank => Latest.HasModel ? 0 : Latest.HasFormat || !Latest.HasModelMapping ? 2 : 1;
+    internal ErConfigKind MainKind => Latest.Kind;
 
     /// <summary>The latest first.</summary>
     public IReadOnlyList<VersionViewModel> Versions { get; }

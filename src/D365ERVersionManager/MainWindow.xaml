@@ -74,7 +74,7 @@
                             <Button Style="{StaticResource AccentButton}" Content="Sync"
                                     Command="{Binding DataContext.SyncCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     ToolTip="Lists the configurations and versions of the environment, within the filters" />
-                            <Button Margin="6,0,0,0" ContentStringFormat="Download ({0})" Content="{Binding Configurations.TickedCount}"
+                            <Button Margin="6,0,0,0" ContentStringFormat="Download ({0})" Content="{Binding Configurations.TickedCount}" AutomationProperties.Name="Download"
                                     Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     ToolTip="Downloads the XML of the versions ticked" />
                             <Button Margin="6,0,0,0" Content="Analyze"
@@ -191,6 +191,70 @@
                         </Grid>
                     </DockPanel>
                 </TabItem>
+                <TabItem Header="Import">
+                    <DockPanel Margin="4,8,4,4">
+                        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                   Text="{Binding Name, StringFormat='Imports into {0} the versions ticked in the other environments: models, then model mappings, then formats, each after what it is based on.'}" />
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button Content="Check"
+                                    Command="{Binding DataContext.CheckImportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Downloads the versions ticked if needed, orders them, and finds what D365 would refuse. Imports nothing." />
+                            <Button Margin="6,0,0,0" Style="{StaticResource AccentButton}" ContentStringFormat="Import ({0})" Content="{Binding Import.ReadyCount}" AutomationProperties.Name="Import"
+                                    Command="{Binding DataContext.ImportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Imports the versions that are ready, after a confirmation" />
+                            <Button Margin="6,0,0,0" Content="Cancel"
+                                    Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="An import stops before the next version: D365 finishes the one it received" />
+                            <Button Margin="6,0,0,0" Content="Open log"
+                                    Command="{Binding DataContext.OpenImportLogCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="What this tool imported into this environment, and when" />
+                        </WrapPanel>
+                        <DataGrid ItemsSource="{Binding Import.Steps}" AutoGenerateColumns="False" CanUserSortColumns="False"
+                                  CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" IsReadOnly="True" Binding="{Binding Number}" />
+                                <DataGridTemplateColumn Header="State" MinWidth="90">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock x:Name="State" Margin="2,0" Text="{Binding StateText}" />
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ImportState.AlreadyThere}">
+                                                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource FgMutedBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ImportState.Imported}">
+                                                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ImportState.Skipped}">
+                                                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource WarnBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ImportState.Unknown}">
+                                                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource WarnBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ImportState.Blocked}">
+                                                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="{x:Static vm:ImportState.Failed}">
+                                                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Version" IsReadOnly="True" Binding="{Binding Candidate.Version.Title}" />
+                                <DataGridTextColumn Header="Kind" IsReadOnly="True" Binding="{Binding Kind}" />
+                                <DataGridTextColumn Header="From" IsReadOnly="True" Binding="{Binding Candidate.Source}" />
+                                <DataGridTextColumn Header="Details" IsReadOnly="True" Width="*" MinWidth="250" Binding="{Binding Note}">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                            <Setter Property="Margin" Value="2,0" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
                 <TabItem Header="Connection">
                     <ScrollViewer Padding="8,4" VerticalScrollBarVisibility="Auto">
                         <StackPanel MaxWidth="620" HorizontalAlignment="Left" Width="620">
@@ -207,7 +271,10 @@
                                      ToolTip="Empty for an environment in the cloud. A devbox can need the id of its own Microsoft Entra application: Detect finds it." />
             
                             <CheckBox Margin="0,14,0,0" IsChecked="{Binding IsProduction}" Content="Production"
-                                      ToolTip="Nothing will be imported into a production environment unless you unlock it" />
+                                      ToolTip="Nothing is imported into a production environment unless you allow it below" />
+                            <CheckBox Margin="0,8,0,0" IsChecked="{Binding AllowImport}" Content="Allow imports into this production environment"
+                                      Visibility="{Binding IsProduction, Converter={StaticResource BoolToVisible}}"
+                                      ToolTip="The tool still asks before each import" />
             
                             <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                                 <Button Style="{StaticResource AccentButton}" Content="Connect"

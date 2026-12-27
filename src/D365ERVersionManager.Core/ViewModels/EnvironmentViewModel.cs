@@ -17,7 +17,8 @@ public sealed partial class EnvironmentViewModel : ObservableObject
         Url = profile.Url;
         TokenResource = profile.TokenResource;
         IsProduction = profile.IsProduction;
-        PageIndex = profile.Url.Length == 0 ? 1 : 0;
+        AllowImport = profile.AllowImport;
+        PageIndex = profile.Url.Length == 0 ? 2 : 0;
         Configurations = new ConfigurationsViewModel(profile, filesRoot, changed);
         _changed = changed;
     }
@@ -28,7 +29,10 @@ public sealed partial class EnvironmentViewModel : ObservableObject
 
     public ConfigurationsViewModel Configurations { get; }
 
-    /// <summary>The page shown: 0 the configurations, 1 the connection.</summary>
+    /// <summary>The import into this environment.</summary>
+    public ImportViewModel Import { get; } = new();
+
+    /// <summary>The page shown: 0 the configurations, 1 the import, 2 the connection.</summary>
     [ObservableProperty]
     public partial int PageIndex { get; set; }
 
@@ -63,6 +67,10 @@ public sealed partial class EnvironmentViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsProduction { get; set; }
 
+    /// <summary>For a production environment: imports are refused without it.</summary>
+    [ObservableProperty]
+    public partial bool AllowImport { get; set; }
+
     /// <summary>The last answer of the environment; null until it answered, or since its address changed.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnected))]
@@ -88,6 +96,7 @@ public sealed partial class EnvironmentViewModel : ObservableObject
         }
         Profile.Url = url;
         Info = null;
+        Import.Show([]);
         Configurations.Load();
         _changed();
         Url = url;
@@ -95,7 +104,13 @@ public sealed partial class EnvironmentViewModel : ObservableObject
 
     partial void OnTokenResourceChanged(string value) => Update(() => Profile.TokenResource = value.Trim());
 
-    partial void OnIsProductionChanged(bool value) => Update(() => Profile.IsProduction = value);
+    partial void OnIsProductionChanged(bool value) => Update(() =>
+    {
+        Profile.IsProduction = value;
+        AllowImport = false;       // given on purpose, each time it becomes one
+    });
+
+    partial void OnAllowImportChanged(bool value) => Update(() => Profile.AllowImport = value);
 
     private void Update(Action write)
     {

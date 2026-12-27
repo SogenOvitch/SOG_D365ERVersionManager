@@ -42,6 +42,9 @@ public sealed class EnvironmentProfile
 
     public bool IsProduction { get; set; }
 
+    /// <summary>Lets versions be imported into a production environment; the others need no such leave.</summary>
+    public bool AllowImport { get; set; }
+
     /// <summary>What the list of configurations is limited to; empty: all of them.</summary>
     public List<ErVersionFilter> Filters { get; set; } = [];
 }

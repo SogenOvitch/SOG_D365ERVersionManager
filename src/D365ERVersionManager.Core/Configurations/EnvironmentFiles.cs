@@ -1,6 +1,7 @@
 using System.Text.Json;
 using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.ERCore;
 
 namespace D365ERVersionManager.Core.Configurations;
 
@@ -29,7 +30,6 @@ public enum DownloadState
 /// <param name="url">The address of the environment.</param>
 public sealed class EnvironmentFiles(string root, string url)
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly HashSet<char> Forbidden = [.. Path.GetInvalidFileNameChars()];
 
     private readonly string _folder = Path.Combine(root, SafeName(new Uri(url).Authority));
@@ -38,12 +38,15 @@ public sealed class EnvironmentFiles(string root, string url)
 
     private string ListPath => Path.Combine(_folder, "versions.json");
 
+    /// <summary>What was imported into the environment, one line each.</summary>
+    public string ImportLogPath => Path.Combine(_folder, "imports.log");
+
     /// <summary>null when nothing was listed yet, or when the file cannot be read: listing again replaces it.</summary>
     public VersionList? LoadList()
     {
         try
         {
-            return JsonSerializer.Deserialize<VersionList>(File.ReadAllText(ListPath)) is { Versions: not null, Filters: not null } list ? list : null;
+            return JsonSerializer.Deserialize<VersionList>(File.ReadAllText(ListPath), ServiceJson.Options) is { Versions: not null, Filters: not null } list ? list : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -51,7 +54,7 @@ public sealed class EnvironmentFiles(string root, string url)
         }
     }
 
-    public void SaveList(VersionList list) => Write(ListPath, JsonSerializer.SerializeToUtf8Bytes(list, JsonOptions));
+    public void SaveList(VersionList list) => Write(ListPath, JsonSerializer.SerializeToUtf8Bytes(list, ServiceJson.Options));
 
     /// <summary>Name and number for the reader; the id because two configurations can have the same name.</summary>
     public string XmlPath(ErConfigurationVersion version)
@@ -74,6 +77,12 @@ public sealed class EnvironmentFiles(string root, string url)
         var file = new FileInfo(XmlPath(version));
         if (!file.Exists) return DownloadState.None;
         return (file.LastWriteTimeUtc - DateOf(version)).Duration() < TimeSpan.FromSeconds(2) ? DownloadState.Current : DownloadState.Outdated;
+    }
+
+    public void LogImport(string line)
+    {
+        Directory.CreateDirectory(_folder);
+        File.AppendAllText(ImportLogPath, line + Environment.NewLine);
     }
 
     /// <summary>D365 writes an empty date as 1900-01-01; Windows has none before 1601.</summary>

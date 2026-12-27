@@ -2,6 +2,7 @@ using D365ERVersionManager.Core.Clients;
 using D365ERVersionManager.Core.Configurations;
 using D365ERVersionManager.Core.Service;
 using D365ERVersionManager.Core.ViewModels;
+using D365KnowledgeBase.ERCore;
 
 namespace D365ERVersionManager.Tests;
 
@@ -24,7 +25,7 @@ public sealed class ConfigurationsViewModelTests : IDisposable
     public void TheTreeFollowsTheParents()
     {
         ConfigurationsViewModel configurations = Create(Versions.Of(Versions.Format, 1), Versions.Of(Versions.Model, 1),
-                                                        Versions.Of(Versions.Mapping, 1), Versions.Of(Versions.Mapping, 2, "Draft"));
+                                                        Versions.Of(Versions.Mapping, 1), Versions.Of(Versions.Mapping, 2, ErVersionStatus.Draft));
         ConfigurationViewModel model = Assert.Single(configurations.Roots);
         // Mappings before formats, whatever their names
         Assert.Equal(["Invoice mapping", "A format"], model.Children.Select(c => c.Name));
@@ -43,8 +44,8 @@ public sealed class ConfigurationsViewModelTests : IDisposable
     public void ALoopHidesNothing()
     {
         ConfigurationsViewModel configurations = Create(
-            Versions.Of(Versions.Model, 1) with { ParentGuid = Versions.Format }, Versions.Of(Versions.Format, 1),
-            Versions.Of(Versions.Mapping, 1) with { ParentGuid = Versions.Mapping });
+            Versions.Of(Versions.Model, 1).With(v => v.ParentGuid = Versions.Format), Versions.Of(Versions.Format, 1),
+            Versions.Of(Versions.Mapping, 1).With(v => v.ParentGuid = Versions.Mapping));
         Assert.Equal(2, configurations.Roots.Count);
         Assert.Single(configurations.Roots, r => r.Children.Count == 1);
     }
@@ -52,7 +53,7 @@ public sealed class ConfigurationsViewModelTests : IDisposable
     [Fact]
     public void TickingAConfigurationTicksItsLatestExportableVersion()
     {
-        ConfigurationsViewModel configurations = Create(Versions.Of(Versions.Model, 1), Versions.Of(Versions.Model, 2), Versions.Of(Versions.Model, 3, "Draft"));
+        ConfigurationsViewModel configurations = Create(Versions.Of(Versions.Model, 1), Versions.Of(Versions.Model, 2), Versions.Of(Versions.Model, 3, ErVersionStatus.Draft));
         ConfigurationViewModel model = configurations.Roots[0];
         model.Versions[0].IsTicked = true;
         Assert.False(model.IsTicked);
@@ -110,7 +111,7 @@ public sealed class ConfigurationsViewModelTests : IDisposable
     public void AFormatWithItsOwnMappingIsAFormat()
     {
         ConfigurationsViewModel configurations = Create(Versions.Of(Versions.Model, 1), Versions.Of(Versions.Mapping, 1),
-                                                        Versions.Of(Versions.Format, 1) with { HasModelMapping = true });
+                                                        Versions.Of(Versions.Format, 1).With(v => v.HasModelMapping = true));
         Assert.Equal(["Invoice mapping", "A format"], configurations.Roots[0].Children.Select(c => c.Name));
     }
 

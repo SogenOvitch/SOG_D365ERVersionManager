@@ -14,6 +14,8 @@
     <PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" />
     <PackageReference Include="Microsoft.Identity.Client.Broker" Version="4.94.0" />
     <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.94.0" />
+    <!-- How Electronic Reporting treats versions: statuses, import checks and order; reads the prerequisites of an export. -->
+    <PackageReference Include="D365KnowledgeBase.ERCore" Version="1.0.0" />
     <!-- ActivityTracker, TreeSearch, CompanionTool; WpfKit.Core has no WPF, as this project. -->
     <PackageReference Include="WpfKit.Core" Version="1.2.0" />
   </ItemGroup>

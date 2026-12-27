@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using D365ERVersionManager.Core.Configurations;
 using D365ERVersionManager.Core.Service;
+using D365KnowledgeBase.ERCore;
 
 namespace D365ERVersionManager.Core.ViewModels;
 
@@ -12,10 +13,10 @@ public sealed partial class VersionViewModel(ConfigurationViewModel configuratio
 
     public ErConfigurationVersion Version { get; } = version;
 
-    public string Title => $"{Version.Name} {Version.PublicVersionNumber}";
+    public string Title => Version.Title;
 
     /// <summary>Only what D365 exports can be ticked.</summary>
-    public bool CanTick => Version.CanExport;
+    public bool CanTick => Version.IsReleased;
 
     /// <summary>null for an empty date.</summary>
     public DateTime? Date => Version.VersionDateTime.Year <= 1900 ? null : Version.VersionDateTime.ToLocalTime();

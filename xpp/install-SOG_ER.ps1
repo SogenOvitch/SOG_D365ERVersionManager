@@ -66,6 +66,7 @@ function Remove-Package([string] $model) {
 
 function Install-Package([string] $model) {
     $source = Join-Path $PSScriptRoot $model
+    if (-not (Test-Path $source)) { throw "$source does not exist: the tests are in the repository only, not in a release." }
     $target = Join-Path $PackagesFolder $model
     $existing = Get-Item $target -ErrorAction SilentlyContinue
     if ($existing -and -not ($existing.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
