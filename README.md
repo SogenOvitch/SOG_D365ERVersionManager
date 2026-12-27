@@ -124,7 +124,9 @@ the [role](#2-the-sog_er-model-in-each-environment) of the other users, synchron
 ### Update or uninstall
 
 - **Update**: close the tool, delete its folder and extract the new zip in its place. Clients and downloads are
-  [kept elsewhere](#files-and-settings).
+  [kept elsewhere](#files-and-settings). When the release has a new SOG_ER, update it as well: on a devbox,
+  `.\xpp\install-SOG_ER.ps1 -Uninstall`, then install it [as the first time](#2-the-sog_er-model-in-each-environment);
+  elsewhere, apply the new package.
 - **Uninstall**: delete the tool's folder and `%APPDATA%\D365ERVersionManager`. For the model on a devbox:
   `.\xpp\install-SOG_ER.ps1 -Uninstall`, then `iisreset`.
 
