@@ -19,7 +19,7 @@
     <!-- How to sign in to an environment: its directory, the application and scope to ask for, what the errors mean. -->
     <PackageReference Include="D365KnowledgeBase.SignIn" Version="1.0.0" />
     <!-- ActivityTracker, TreeSearch, CompanionTool; WpfKit.Core has no WPF, as this project. -->
-    <PackageReference Include="WpfKit.Core" Version="1.2.0" />
+    <PackageReference Include="WpfKit.Core" Version="1.3.0" />
   </ItemGroup>
 
 </Project>
